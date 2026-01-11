@@ -16,7 +16,6 @@ static void write4bits(LiquidCrystal* LCD, uint8_t value);
 static void write8bits(LiquidCrystal* LCD, uint8_t value);
 static void pulseEnable(LiquidCrystal* LCD);
 
-// Remove the static declarations - they should be in the header
 uint8_t _displayfunction;
 uint8_t _displaycontrol;
 uint8_t _displaymode;
@@ -26,7 +25,7 @@ uint8_t _row_offsets[4];
 
 HAL_StatusTypeDef LCD_init_4bit(LiquidCrystal* LCD, uint8_t cols, uint8_t lines, uint8_t dotsize)
 {
-    // Initialize display function
+    // Initialize display
     _displayfunction = LCD_4BITMODE | LCD_1LINE | LCD_5x8DOTS;
     _numlines = lines;
 
@@ -41,9 +40,6 @@ HAL_StatusTypeDef LCD_init_4bit(LiquidCrystal* LCD, uint8_t cols, uint8_t lines,
     if ((dotsize != LCD_5x8DOTS) && (lines == 1)) {
         _displayfunction |= LCD_5x10DOTS;
     }
-
-    // Initialize GPIO pins
-    // Note: GPIO should be initialized in main.c before calling this function
 
     // Wait for LCD to power up
     HAL_Delay(50);
@@ -90,7 +86,7 @@ HAL_StatusTypeDef LCD_init_4bit(LiquidCrystal* LCD, uint8_t cols, uint8_t lines,
 
 HAL_StatusTypeDef LCD_init_8bit(LiquidCrystal* LCD, uint8_t cols, uint8_t lines, uint8_t dotsize)
 {
-    // Initialize display function
+    // Initialize display
     _displayfunction = LCD_8BITMODE | LCD_1LINE | LCD_5x8DOTS;
     _numlines = lines;
 
@@ -105,9 +101,6 @@ HAL_StatusTypeDef LCD_init_8bit(LiquidCrystal* LCD, uint8_t cols, uint8_t lines,
     if ((dotsize != LCD_5x10DOTS) && (lines == 1)) {
         _displayfunction |= LCD_5x10DOTS;
     }
-
-    // Initialize GPIO pins
-    // Note: GPIO should be initialized in main.c before calling this function
 
     // Wait for LCD to power up
     HAL_Delay(50);
@@ -151,14 +144,14 @@ HAL_StatusTypeDef LCD_init_8bit(LiquidCrystal* LCD, uint8_t cols, uint8_t lines,
 HAL_StatusTypeDef LCD_clear(LiquidCrystal* LCD)
 {
     lcd_cmd(LCD, LCD_CLEARDISPLAY);
-    HAL_Delay(2);  // This command takes a long time
+    HAL_Delay(2);
     return HAL_OK;
 }
 
 HAL_StatusTypeDef LCD_home(LiquidCrystal* LCD)
 {
     lcd_cmd(LCD, LCD_RETURNHOME);
-    HAL_Delay(2);  // This command takes a long time
+    HAL_Delay(2);
     return HAL_OK;
 }
 
@@ -255,7 +248,7 @@ HAL_StatusTypeDef LCD_setRowOffsets(LiquidCrystal* LCD, int row1, int row2, int 
 
 HAL_StatusTypeDef LCD_createChar(LiquidCrystal* LCD, uint8_t location, uint8_t charmap[])
 {
-    location &= 0x07; // Only 8 locations (0-7)
+    location &= 0x07;
     lcd_cmd(LCD, LCD_SETCGRAMADDR | (location << 3));
 
     for (int i = 0; i < 8; i++) {
@@ -282,7 +275,6 @@ HAL_StatusTypeDef LCD_setCursor(LiquidCrystal* LCD, uint8_t row, uint8_t col)
     return HAL_OK;
 }
 
-// Additional helper function to print strings
 HAL_StatusTypeDef LCD_print(LiquidCrystal* LCD, const char* str)
 {
     while (*str) {
@@ -291,19 +283,10 @@ HAL_StatusTypeDef LCD_print(LiquidCrystal* LCD, const char* str)
     return HAL_OK;
 }
 
-// Helper function to print numbers
 HAL_StatusTypeDef LCD_printInt(LiquidCrystal* LCD, int num)
 {
     char buffer[12];
     sprintf(buffer, "%d", num);
-    return LCD_print(LCD, buffer);
-}
-
-// Helper function to print float
-HAL_StatusTypeDef LCD_printFloat(LiquidCrystal* LCD, float num, int decimalPlaces)
-{
-    char buffer[20];
-    sprintf(buffer, "%.*f", decimalPlaces, num);
     return LCD_print(LCD, buffer);
 }
 
